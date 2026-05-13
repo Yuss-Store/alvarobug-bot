@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AlvaroBug Bot - Dashboard</title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ef4444">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AlvaroBot">
+    <link rel="apple-touch-icon" href="https://files.catbox.moe/g29wyh.jpg">
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <div class="logo-area">
+                <div class="logo-img" id="logoImg">🤖</div>
+                <div class="logo-text">Alvaro<span>Bug</span></div>
+            </div>
+            <div class="header-icons">
+                <button class="icon-btn" onclick="refreshStatus()">
+                    <i class="ri-refresh-line"></i>
+                </button>
+                <button class="icon-btn" id="menuIcon">
+                    <i class="ri-menu-3-line"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="sidebar-overlay" id="sidebarOverlay">
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-profile-img" id="sidebarLogo">🤖</div>
+                    <h3>AlvaroBug Bot</h3>
+                    <p>WhatsApp Bot Controller</p>
+                    <button class="close-sidebar" id="closeSidebar"><i class="ri-close-line"></i></button>
+                </div>
+                <div class="sidebar-menu">
+                    <button class="sidebar-item active" data-page="dashboard">
+                        <i class="ri-dashboard-line"></i> Dashboard
+                    </button>
+                    <button class="sidebar-item" data-page="chats">
+                        <i class="ri-chat-3-line"></i> Chats
+                    </button>
+                    <button class="sidebar-item" data-page="commands">
+                        <i class="ri-terminal-line"></i> Commands
+                    </button>
+                    <button class="sidebar-item" data-page="info">
+                        <i class="ri-information-line"></i> Info
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content" id="mainContent">
+            <div class="page active" id="dashboardPage">
+                <div class="page-header">
+                    <h2><i class="ri-dashboard-line icon-large"></i> Dashboard Bot</h2>
+                    <p>Kontrol dan monitor bot WhatsApp kamu</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="ri-whatsapp-line"></i>
+                        <div class="stat-info">
+                            <span class="stat-label">Status</span>
+                            <span class="stat-value" id="statusBadge">Offline</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="ri-phone-line"></i>
+                        <div class="stat-info">
+                            <span class="stat-label">Nomor Bot</span>
+                            <span class="stat-value" id="botNumber">-</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="ri-time-line"></i>
+                        <div class="stat-info">
+                            <span class="stat-label">Uptime</span>
+                            <span class="stat-value" id="uptime">0s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <i class="ri-mail-send-line"></i>
+                        <h3>Kirim Pesan</h3>
+                    </div>
+                    <div class="card-body">
+                        <input type="text" id="sendTo" placeholder="Nomor tujuan (contoh: 628123456789)">
+                        <textarea id="sendMessage" rows="3" placeholder="Isi pesan..."></textarea>
+                        <button class="btn btn-primary" onclick="sendMessage()">
+                            <i class="ri-send-plane-line"></i> Kirim Pesan
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <i class="ri-qr-code-line"></i>
+                        <h3>Pairing Bot</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-secondary">Belum punya bot? Pairing dengan nomor WhatsApp kamu</p>
+                        <button class="btn btn-secondary" onclick="pairingBot()" id="pairingBtn">
+                            <i class="ri-link"></i> Pairing Baru
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page" id="chatsPage">
+                <div class="page-header">
+                    <h2><i class="ri-chat-3-line icon-large"></i> Recent Chats</h2>
+                    <p>Klik chat untuk membalas</p>
+                </div>
+
+                <div class="card" style="padding: 0;">
+                    <div id="chatsList" class="chat-list">
+                        <div class="empty-state">
+                            <i class="ri-chat-1-line"></i>
+                            <p>Loading chats...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page" id="commandsPage">
+                <div class="page-header">
+                    <h2><i class="ri-terminal-line icon-large"></i> Commands</h2>
+                    <p>Daftar perintah yang tersedia di bot</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <i class="ri-code-line"></i>
+                        <h3>Available Commands</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="command-list">
+                            <div class="command-item">
+                                <code>.tes</code>
+                                <span>Test bot merespon</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page" id="infoPage">
+                <div class="page-header">
+                    <h2><i class="ri-information-line icon-large"></i> Info Bot</h2>
+                    <p>Informasi tentang AlvaroBug Bot</p>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-item">
+                        <i class="ri-code-line"></i>
+                        <div>
+                            <h4>Versi Bot</h4>
+                            <p>1.0.0</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="ri-user-line"></i>
+                        <div>
+                            <h4>Nama Bot</h4>
+                            <p>AlvaroBug</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="ri-whatsapp-line"></i>
+                        <div>
+                            <h4>Status</h4>
+                            <p id="infoStatus">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h4>Tentang Bot</h4>
+                    <p style="color: #9ca3af; line-height: 1.6; margin-top: 8px;">
+                        AlvaroBug adalah WhatsApp bot yang dapat membantu berbagai kebutuhan. 
+                        Bot ini memiliki fitur .tes untuk mengecek apakah bot merespon.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <button class="nav-item active" data-page="dashboard">
+                <i class="ri-dashboard-line"></i>
+                <span>Dashboard</span>
+            </button>
+            <button class="nav-item" data-page="chats">
+                <i class="ri-chat-3-line"></i>
+                <span>Chats</span>
+            </button>
+            <button class="nav-item" data-page="commands">
+                <i class="ri-terminal-line"></i>
+                <span>Commands</span>
+            </button>
+            <button class="nav-item" data-page="info">
+                <i class="ri-information-line"></i>
+                <span>Info</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" style="display: none;"></div>
+
+    <script src="http://localhost:3001/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+    <script src="image.js"></script>
+</body>
+</html>
